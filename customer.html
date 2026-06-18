@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قائمة الطعام - طلبات الطاولة</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">🍽️ قائمة طلبات المطعم</div>
+        <div class="table-selector">
+            <label for="table-number">رقم الطاولة: </label>
+            <select id="table-number">
+                <option value="1">طاولة 1</option>
+                <option value="2">طاولة 2</option>
+                <option value="3">طاولة 3</option>
+                <option value="4">طاولة 4</option>
+                <option value="5">طاولة 5</option>
+            </select>
+        </div>
+        <div class="cart-icon-container" id="open-cart">
+            <i class="fas fa-shopping-basket"></i>
+            <span id="cart-count">0</span>
+        </div>
+    </header>
+
+    <section class="menu-section">
+        <div class="menu-container">
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=500" alt="أضلاع">
+                <div class="item-info">
+                    <h3>أضلاع مشوية فاخرة</h3>
+                    <div class="price-row">
+                        <span class="price">85 ر.س</span>
+                        <button class="add-to-cart-btn" data-name="أضلاع مشوية فاخرة" data-price="85">إضافة للطلب</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500" alt="بيتزا">
+                <div class="item-info">
+                    <h3>بيتزا مارغريتا</h3>
+                    <div class="price-row">
+                        <span class="price">45 ر.س</span>
+                        <button class="add-to-cart-btn" data-name="بيتزا مارغريتا" data-price="45">إضافة للطلب</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-item">
+                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" alt="كيك">
+                <div class="item-info">
+                    <h3>كعكة الشوكولاتة</h3>
+                    <div class="price-row">
+                        <span class="price">35 ر.س</span>
+                        <button class="add-to-cart-btn" data-name="كعكة الشوكولاتة" data-price="35">إضافة للطلب</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3>طلباتك الحالية</h3>
+            <i class="fas fa-times" id="close-cart"></i>
+        </div>
+        <div class="cart-items" id="cart-items-container">
+            <p class="empty-msg">لم تضف أي وجبات بعد</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total-price">الإجمالي: <span id="cart-total">0</span> ر.س</div>
+            <button id="submit-order-btn" class="send-kitchen-btn">
+                <i class="fas fa-fire-burner"></i> إرسال الطلب إلى المطبخ
+            </button>
+        </div>
+    </div>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <script>
+        let cart = [];
+        const cartSidebar = document.getElementById("cart-sidebar");
+        const overlay = document.getElementById("sidebar-overlay");
+
+        document.getElementById("open-cart").addEventListener("click", () => {
+            cartSidebar.classList.add("open");
+            overlay.classList.add("show");
+        });
+
+        document.querySelectorAll("#close-cart, #sidebar-overlay").forEach(btn => {
+            btn.addEventListener("click", () => {
+                cartSidebar.classList.remove("open");
+                overlay.classList.remove("show");
+            });
+        });
+
+        document.querySelectorAll(".add-to-cart-btn").forEach(button => {
+            button.addEventListener("click", () => {
+                const name = button.getAttribute("data-name");
+                const price = parseInt(button.getAttribute("data-price"));
+                const existingItem = cart.find(item => item.name === name);
+
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ name, price, quantity: 1 });
+                }
+                updateCartUI();
+                cartSidebar.classList.add("open");
+                overlay.classList.add("show");
+            });
+        });
+
+        function updateCartUI() {
+            const container = document.getElementById("cart-items-container");
+            document.getElementById("cart-count").innerText = cart.reduce((acc, item) => acc + item.quantity, 0);
+            
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="empty-msg">لم تضف أي وجبات بعد</p>`;
+                document.getElementById("cart-total").innerText = "0";
+                return;
+            }
+
+            container.innerHTML = "";
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price * item.quantity;
+                const row = document.createElement("div");
+                row.classList.add("cart-item-row");
+                row.innerHTML = `
+                    <div><strong>${item.name}</strong> <br><small>${item.price} ر.س × ${item.quantity}</small></div>
+                    <i class="fas fa-trash-alt remove-item" onclick="removeItem(${index})"></i>
+                `;
+                container.appendChild(row);
+            });
+            document.getElementById("cart-total").innerText = total;
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // إرسال الطلب لنظام الطباخ عبر LocalStorage
+        document.getElementById("submit-order-btn").addEventListener("click", () => {
+            if (cart.length === 0) {
+                alert("الرجاء اختيار وجبات أولاً قبل إرسال الطلب.");
+                return;
+            }
+
+            const tableNum = document.getElementById("table-number").value;
+            const newOrder = {
+                id: Date.now(),
+                table: tableNum,
+                items: cart,
+                time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+                status: "في الانتظار"
+            };
+
+            // جلب الطلبات السابقة وإضافة الجديد لها
+            let existingOrders = JSON.parse(localStorage.getItem("restaurant_orders")) || [];
+            existingOrders.push(newOrder);
+            localStorage.setItem("restaurant_orders", JSON.stringify(existingOrders));
+
+            alert(`تم إرسال طلبك بنجاح للمطبخ! (طاولة رقم ${tableNum})`);
+            
+            // تصفير السلة وإغلاقها
+            cart = [];
+            updateCartUI();
+            cartSidebar.classList.remove("open");
+            overlay.classList.remove("show");
+        });
+    </script>
+</body>
+</html>

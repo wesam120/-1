@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+* {
+    margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif;
+}
+
+body { background-color: #fcf9f5; color: #333; }
+
+header {
+    background-color: #ffffff; display: flex; justify-content: space-between;
+    align-items: center; padding: 15px 8%; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    position: sticky; top: 0; z-index: 999;
+}
+
+header .logo { font-size: 22px; font-weight: bold; color: #ff4757; }
+
+/* العميل وتحديد الطاولة */
+.table-selector select {
+    padding: 5px 15px; font-size: 16px; font-weight: bold;
+    border-radius: 5px; border: 2px solid #ff4757; outline: none;
+}
+
+.cart-icon-container { position: relative; cursor: pointer; font-size: 24px; }
+#cart-count {
+    position: absolute; top: -10px; right: -12px; background-color: #ff4757;
+    color: white; font-size: 12px; width: 20px; height: 20px; border-radius: 50%;
+    display: flex; justify-content: center; align-items: center; font-weight: bold;
+}
+
+/* المنيو والمنتجات */
+.menu-section { padding: 40px 8%; }
+.menu-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+.menu-item { background-color: #fff; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+.menu-item img { width: 100%; height: 180px; object-fit: cover; }
+.item-info { padding: 15px; text-align: right; }
+.price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.price { font-size: 18px; font-weight: bold; color: #ff4757; }
+.add-to-cart-btn { background-color: #ff4757; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+
+/* السلة */
+.cart-sidebar { position: fixed; top: 0; right: -350px; width: 350px; height: 100%; background-color: #fff; box-shadow: -5px 0 15px rgba(0,0,0,0.1); z-index: 1001; display: flex; flex-direction: column; transition: right 0.4s ease; }
+.cart-sidebar.open { right: 0; }
+.cart-header { padding: 20px; background-color: #2f3542; color: white; display: flex; justify-content: space-between; align-items: center; }
+.cart-items { padding: 20px; flex-grow: 1; overflow-y: auto; color: #333;}
+.cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f2f6; }
+.remove-item { color: #ff4757; cursor: pointer; }
+.cart-footer { padding: 20px; border-top: 1px solid #f1f2f6; background-color: #f8f9fa; }
+.total-price { font-size: 20px; font-weight: bold; margin-bottom: 15px; text-align: center; }
+.send-kitchen-btn { width: 100%; background-color: #2ed573; color: white; border: none; padding: 12px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+.sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: none; }
+.sidebar-overlay.show { display: block; }
+
+/* تنسيقات شاشة الطباخ */
+.chef-section { padding: 30px 5%; }
+.chef-orders-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.chef-order-card { background-color: #1e222b; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); border-top: 5px solid #2ed573; display: flex; flex-direction: column; justify-content: space-between; }
+.chef-card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2f3542; padding-bottom: 10px; margin-bottom: 15px; }
+.chef-table-badge { background-color: #2ed573; color: #1e222b; padding: 5px 12px; border-radius: 15px; font-weight: bold; font-size: 16px; }
+.chef-time { color: #a4b0be; font-size: 14px; }
+.chef-items-list { list-style: none; margin-bottom: 15px; }
+.chef-items-list li { padding: 8px 0; border-bottom: 1px dashed #2f3542; font-size: 16px; }
+.chef-qty { color: #ffa502; font-weight: bold; margin-right: 5px; }
+.chef-total { font-weight: bold; font-size: 16px; color: #2ed573; margin-bottom: 10px; }
+.chef-btn { width: 100%; border: none; padding: 10px; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 15px; }
+.cook-btn { background-color: #ffa502; color: #fff; }
+.done-btn { background-color: #2ed573; color: #fff; }
+.no-orders { text-align: center; grid-column: 1/-1; color: #a4b0be; font-size: 18px; margin-top: 50px; }

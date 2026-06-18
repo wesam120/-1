@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الطباخ - الطلبات الحالية</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0./css/all.mi0n.css">
+</head>
+<body style="background-color: #2f3542; color: #fff;">
+
+    <header style="background-color: #1e222b; box-shadow: none;">
+        <div class="logo" style="color: #2ed573;">👨‍🍳 شاشة تحضير الطلبات (المطبخ)</div>
+        <div style="font-weight: bold; color: #a4b0be;">تحديث فوري وتلقائي مباشر 🟢</div>
+    </header>
+
+    <section class="chef-section">
+        <div class="chef-orders-container" id="chef-orders-grid">
+            </div>
+    </section>
+
+    <script>
+        function loadOrders() {
+            const ordersGrid = document.getElementById("chef-orders-grid");
+            const orders = JSON.parse(localStorage.getItem("restaurant_orders")) || [];
+
+            if (orders.length === 0) {
+                ordersGrid.innerHTML = `<div class="no-orders">لا توجد طلبات معلقة حالياً في المطبخ...</div>`;
+                return;
+            }
+
+            ordersGrid.innerHTML = "";
+
+            orders.forEach(order => {
+                let itemsHtml = "";
+                let total = 0;
+                
+                order.items.forEach(item => {
+                    total += item.price * item.quantity;
+                    itemsHtml += `<li>📌 <strong>${item.name}</strong> <span class="chef-qty">× ${item.quantity}</span></li>`;
+                });
+
+                const card = document.createElement("div");
+                card.classList.add("chef-order-card");
+                if(order.status === "جاري التحضير") card.style.borderTop = "5px solid #ffa502";
+                
+                card.innerHTML = `
+                    <div class="chef-card-header">
+                        <span class="chef-table-badge">طاولة ${order.table}</span>
+                        <span class="chef-time">${order.time}</span>
+                    </div>
+                    <ul class="chef-items-list">
+                        ${itemsHtml}
+                    </ul>
+                    <div class="chef-card-footer">
+                        <div class="chef-total">الإجمالي: ${total} ر.س</div>
+                        <div class="chef-actions">
+                            ${order.status === "في الانتظار" ? 
+                            `<button class="chef-btn cook-btn" onclick="updateStatus(${order.id}, 'جاري التحضير')">بدء التحضير</button>` : 
+                            `<button class="chef-btn done-btn" onclick="finishOrder(${order.id})">تم الانتهاء وجاهز للتوصيل</button>`}
+                        </div>
+                    </div>
+                `;
+                ordersGrid.appendChild(card);
+            });
+        }
+
+        // تحديث حالة الطلب إلى "جاري التحضير"
+        function updateStatus(orderId, newStatus) {
+            let orders = JSON.parse(localStorage.getItem("restaurant_orders")) || [];
+            orders = orders.map(order => {
+                if (order.id === orderId) order.status = newStatus;
+                return order;
+            });
+            localStorage.setItem("restaurant_orders", JSON.stringify(orders));
+            loadOrders();
+        }
+
+        // إنهاء الطلب وحذفه من الشاشة عند تسليمه للطاولة
+        function finishOrder(orderId) {
+            let orders = JSON.parse(localStorage.getItem("restaurant_orders")) || [];
+            orders = orders.filter(order => order.id !== orderId);
+            localStorage.setItem("restaurant_orders", JSON.stringify(orders));
+            loadOrders();
+        }
+
+        // الاستماع للتغييرات التلقائية (تحديث فوري بدون ريفريش عند إرسال الزبون للطلب)
+        window.addEventListener("storage", (e) => {
+            if (e.key === "restaurant_orders") {
+                loadOrders();
+            }
+        });
+
+        // تشغيل الوظيفة عند فتح الصفحة لأول مرة
+        window.onload = loadOrders;
+    </script>
+</body>
+</html>
